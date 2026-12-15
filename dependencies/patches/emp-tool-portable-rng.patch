@@ -1,0 +1,70 @@
+diff --git a/cmake/emp-base.cmake b/cmake/emp-base.cmake
+index 406ca1d..4da4417 100644
+--- a/cmake/emp-base.cmake
++++ b/cmake/emp-base.cmake
+@@ -43,11 +43,13 @@ endif()
+ #Compilation flags
+ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread -Wall -funroll-loops -Wno-ignored-attributes -Wno-unused-result")
+ message("${Blue}-- Platform: ${CMAKE_SYSTEM_PROCESSOR}${ColourReset}")
+-IF(${CMAKE_SYSTEM_PROCESSOR} MATCHES "(aarch64)|(arm64)")
+-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=armv8-a+simd+crypto+crc")
+-ELSE(${CMAKE_SYSTEM_PROCESSOR} MATCHES "(aarch64)|(arm64)")
+-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=native -maes -mrdseed")
+-ENDIF(${CMAKE_SYSTEM_PROCESSOR} MATCHES "(aarch64)|(arm64)" )
++if(CMAKE_OSX_ARCHITECTURES MATCHES "x86_64")
++  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=x86-64 -maes -mpclmul -mssse3 -msse4.2")
++elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "(aarch64)|(arm64)")
++  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=armv8-a+simd+crypto+crc")
++else()
++  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -march=x86-64 -maes -mpclmul -mssse3 -msse4.2")
++endif()
+ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${CMAKE_C_FLAGS} -std=c++11")
+ 
+ ## Build type
+diff --git a/cmake/enable_rdseed.cmake b/cmake/enable_rdseed.cmake
+index 2df1b5c..397ead6 100644
+--- a/cmake/enable_rdseed.cmake
++++ b/cmake/enable_rdseed.cmake
+@@ -1,21 +1,24 @@
+-OPTION(USE_RANDOM_DEVICE "Enable RDSEED instruction" OFF)
++option(USE_RANDOM_DEVICE "Use std::random_device instead of RDSEED" ON)
+ 
+ include(CheckCSourceRuns)
+ 
+-# Use rdseed if available
+-unset(RDSEED_COMPILE_RESULT CACHE)
+-unset(RDSEED_RUN_RESULT CACHE)
+-set(CMAKE_REQUIRED_FLAGS "-mrdseed") # in case CMAKE_C_FLAGS doesn't have it, ex. if add_compile_options is used instead
+-check_c_source_runs("#include <x86intrin.h>\nint main(){\nunsigned long long r;\n_rdseed64_step(&r);\nreturn 0;\n}\n" RDSEED_RUN_RESULT)
+-
+-string(COMPARE EQUAL "${RDSEED_RUN_RESULT}" "1" RDSEED_RUN_SUCCESS)
+-IF(NOT ${RDSEED_RUN_SUCCESS})
+-	set(USE_RANDOM_DEVICE ON)
+-ENDIF(NOT ${RDSEED_RUN_SUCCESS})
+-
+-IF(${USE_RANDOM_DEVICE})
+-	ADD_DEFINITIONS(-DEMP_ENABLE_RDSEED)
+-	message("${Red}-- Source of Randomness: random_device${ColourReset}")
+-ELSE(${USE_RANDOM_DEVICE})
+-	message("${Green}-- Source of Randomness: rdseed${ColourReset}")
+-ENDIF(${USE_RANDOM_DEVICE})
++if(NOT USE_RANDOM_DEVICE)
++  unset(RDSEED_RUN_RESULT CACHE)
++  set(CMAKE_REQUIRED_FLAGS "-mrdseed")
++  check_c_source_runs(
++    "#include <x86intrin.h>\nint main(){\nunsigned long long r;\nreturn _rdseed64_step(&r) == 1 ? 0 : 1;\n}\n"
++    RDSEED_RUN_RESULT
++  )
++  if(NOT RDSEED_RUN_RESULT)
++    message(WARNING "RDSEED is unavailable; falling back to std::random_device")
++    set(USE_RANDOM_DEVICE ON)
++  endif()
++endif()
++
++if(USE_RANDOM_DEVICE)
++  message("${Red}-- Source of Randomness: random_device${ColourReset}")
++else()
++  add_compile_options(-mrdseed)
++  add_definitions(-DENABLE_RDSEED)
++  message("${Green}-- Source of Randomness: rdseed${ColourReset}")
++endif()
