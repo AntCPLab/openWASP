@@ -1,0 +1,115 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "WASP_USE_SYSTEM_DEPS": false
+      }
+    },
+    {
+      "name": "macos-rosetta",
+      "displayName": "macOS x86_64 through Rosetta",
+      "description": "Build x86_64 binaries on Apple Silicon using the local macOS x86_64 dependencies.",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "cacheVariables": {
+        "CMAKE_OSX_ARCHITECTURES": "x86_64",
+        "WASP_DEPS_ROOT": "${sourceDir}/.deps/install/macos-x86_64"
+      }
+    },
+    {
+      "name": "linux-x86_64",
+      "displayName": "Linux x86_64",
+      "description": "Build on Linux using the repository-local Linux x86_64 dependency bundle.",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "WASP_DEPS_ROOT": "${sourceDir}/.deps/install/linux-x86_64"
+      }
+    },
+    {
+      "name": "linux-x86_64-system",
+      "displayName": "Linux x86_64 with /usr/local dependencies",
+      "description": "Compatibility preset for Linux machines that already have every dependency under /usr/local.",
+      "inherits": "linux-x86_64",
+      "cacheVariables": {
+        "WASP_USE_SYSTEM_DEPS": true
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "macos-rosetta",
+      "configurePreset": "macos-rosetta",
+      "jobs": 4
+    },
+    {
+      "name": "linux-x86_64",
+      "configurePreset": "linux-x86_64",
+      "jobs": 4
+    },
+    {
+      "name": "linux-x86_64-system",
+      "configurePreset": "linux-x86_64-system",
+      "jobs": 4
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "macos-rosetta-smoke",
+      "configurePreset": "macos-rosetta",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "include": {
+          "name": "^(field_ops|wasp_[sgc]_(smoke|witness)|wasp_g_circuit_binding|wasp_g_proof_io|wasp_.*_setup_randomness)$"
+        }
+      }
+    },
+    {
+      "name": "linux-x86_64-smoke",
+      "configurePreset": "linux-x86_64",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "include": {
+          "name": "^(field_ops|wasp_[sgc]_(smoke|witness)|wasp_g_circuit_binding|wasp_g_proof_io|wasp_.*_setup_randomness)$"
+        }
+      }
+    },
+    {
+      "name": "linux-x86_64-system-smoke",
+      "configurePreset": "linux-x86_64-system",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "include": {
+          "name": "^(field_ops|wasp_[sgc]_(smoke|witness)|wasp_g_circuit_binding|wasp_g_proof_io|wasp_.*_setup_randomness)$"
+        }
+      }
+    }
+  ]
+}
