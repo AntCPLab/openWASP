@@ -1,0 +1,83 @@
+*CTestTestfile.cmake
+*Testing/
+*.DS_Store
+data/*
+*perf.data*
+CMakeCache.txt
+CMakeFiles/
+Makefile
+bin/
+cmake_install.cmake
+install_manifest.txt
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+build/
+.vscode/
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Emacs
+*~
+
+# CMake generated .h files
+emp-ot/latticeInclude.h
+
+# Eigen source
+eigen/
+
+# Benchmark output
+*.log
+*.csv
+all_log.txt
+/results/
+
+# Local/reference documents
+*.pdf
+
+# Local dependency sources, builds, and installed binaries stay untracked.
+# Keep platform layout documentation so empty install directories remain
+# visible in a fresh clone.
+.deps/*
+!.deps/install/
+.deps/install/*
+!.deps/install/README.md
+!.deps/install/macos-x86_64/
+.deps/install/macos-x86_64/*
+!.deps/install/macos-x86_64/core/
+.deps/install/macos-x86_64/core/*
+!.deps/install/macos-x86_64/core/README.md
+!.deps/install/macos-x86_64/emp/
+.deps/install/macos-x86_64/emp/*
+!.deps/install/macos-x86_64/emp/README.md
+!.deps/install/linux-x86_64/
+.deps/install/linux-x86_64/*
+!.deps/install/linux-x86_64/core/
+.deps/install/linux-x86_64/core/*
+!.deps/install/linux-x86_64/core/README.md
+!.deps/install/linux-x86_64/emp/
+.deps/install/linux-x86_64/emp/*
+!.deps/install/linux-x86_64/emp/README.md
